@@ -22,7 +22,7 @@ const chips=(k,cur,a)=>`<div class="chips">${a.map(([v,t])=>`<button data-a="set
 
 /* ---------- Các màn hình ---------- */
 const title=(t,x='')=>`<div class="top"><div class="logo">${LOGO}</div>${x}</div><h1>${t}</h1>`;
-const gear=`<button class="ic" data-a="open" data-t="set" aria-label="Cài đặt, bảng giá và sao lưu">${ic('gear')}</button>`;
+const gear=`<button class="ic" data-a="open" data-t="set" aria-label="Cài đặt: màu, bảng giá, sao lưu">${ic('gear')}</button>`;
 const monBar=()=>`<div class="mv"><button class="ic" data-a="mon" data-v="-1" aria-label="Tháng trước">${ic('l')}</button><span>Tháng ${+ui.mon.slice(5)}/${ui.mon.slice(0,4)}</span><button class="ic" data-a="mon" data-v="1" aria-label="Tháng sau">${ic('r')}</button></div>`;
 const V={
   lich(){
@@ -115,7 +115,7 @@ const D={
   led({k,id}){const b=C().bal[k][id]?.amt||0,es=[...(C().led[k][id]||[])].reverse();
     return[k==='c'?cn(id):C().sup[id]||id,`${k==='c'?phone(S().customers[id]||{}):''}${kv([[b<0?'Trả dư':k==='c'?'Khách đang nợ':'Mình đang nợ',vnd(Math.abs(b)),b>0?'owe':'']])}<div class="btns">${b>0?btn('fPay',k+'|pay|'+id,k==='c'?'Thu nợ':'Trả nợ','p'):''}${btn('fPay',k+'|charge|'+id,'Ghi nợ thêm')}</div><h3>Diễn biến</h3>${es.map(e=>{const x=S()[e.kind][e.id];return`<button class="row" data-a="open" data-t="${e.kind==='visits'?'visit':'ev'}" data-k="${e.kind}" data-id="${esc(e.id)}"><span class="m"><b>${dl(e.date)}</b><small>${esc(evText(e.kind,x)[1])}${e.kind==='moves'?', '+esc(pn(x.pid)):''}</small></span><span class="r ${e.amt>0?'owe':''}">${e.amt>0?'+':''}${vnd(e.amt)}</span></button>`}).join('')}`]},
   set(){const sv=vals('services').sort((a,b)=>a.name.localeCompare(b.name,'vi'));
-    return['Bảng giá và sao lưu',`<h3>Dịch vụ</h3>${sv.map(s=>`<button class="row" data-a="fSvc" data-v="${esc(s.id)}"><span class="m"><b>${esc(s.name)}</b><small>${s.dur||60} phút</small></span><span class="r">${vnd(s.price)}</span></button>`).join('')||'<p><small>Dịch vụ bạn gõ khi đặt lịch hoặc tính tiền sẽ tự lưu vào đây.</small></p>'}<p style="margin-top:12px">${btn('fSvc','','Thêm dịch vụ','w')}</p>
+    return['Cài đặt',`<h3 id="clt" style="margin-top:6px">Màu giao diện</h3><div class="sw" role="group" aria-labelledby="clt">${Object.entries(COLORS).map(([k,c])=>`<button data-a="color" data-v="${k}" aria-pressed="${k===document.documentElement.dataset.c}"><i style="--a:${c[1]};--b:${c[2]}"></i>${c[0]}</button>`).join('')}</div><h3>Bảng giá dịch vụ</h3>${sv.map(s=>`<button class="row" data-a="fSvc" data-v="${esc(s.id)}"><span class="m"><b>${esc(s.name)}</b><small>${s.dur||60} phút</small></span><span class="r">${vnd(s.price)}</span></button>`).join('')||'<p><small>Dịch vụ bạn gõ khi đặt lịch hoặc tính tiền sẽ tự lưu vào đây.</small></p>'}<p style="margin-top:12px">${btn('fSvc','','Thêm dịch vụ','w')}</p>
     <h3>Sao lưu</h3><p><small>${window.OFFLINE?'Dữ liệu chỉ nằm trên máy này. Hãy tải bản sao lưu mỗi tuần và cất vào Drive hoặc iCloud, để mất máy vẫn còn sổ.':'Dữ liệu được lưu theo tài khoản Claude của bạn, mở trên máy nào cũng thấy. Nên tải một bản sao lưu mỗi tháng.'}</small></p><div class="btns">${btn('backup','','Tải bản sao lưu')}${btn('csv','','Tải lịch sử cho Excel')}${btn('restore','','Khôi phục từ bản sao lưu','w')}</div><input type="file" id="restoref" accept=".json,application/json" hidden>
     ${Store.demo?'':`<h3>Dùng thử</h3>${btn('demoOn','','Xem với dữ liệu mẫu','w')}`}`]}
 };
@@ -250,6 +250,7 @@ const A={
   demoOn(){Store.demo=demoData();ui.sheets=[];ui.day=ymd();sheet();Store.changed();scrollTo(0,0)},demoOff(){Store.demo=null;ui.sheets=[];sheet();Store.changed()},
   backup(){save('mei-spa-sao-luu-'+ymd()+'.json',JSON.stringify({app:'spa',v:1,at:ymd(),data:S()}))},
   csv(){const q=x=>{x=String(x??'');if(/^[=+\-@\t]/.test(x)&&isNaN(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};save('mei-spa-lich-su-'+ymd()+'.csv','\ufeff'+[['Ngày','Giờ','Khách','Nội dung','Tổng tiền','Đã trả','Ghi nợ','Hình thức','Ghi chú'],...vals('visits').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(v=>[v.date,v.time,cn(v.cid),what(v),v.total,v.paid,v.total-v.paid,v.how,v.note])].map(r=>r.map(q).join(',')).join('\r\n'))},
+  color(v){setColor(v);try{localStorage.spaColor=v}catch{toast('Máy không cho lưu lựa chọn màu')}sheet(true);$(`.sw [data-v=${v}]`).focus({preventScroll:true})},
   restore(){$('#restoref').click()}
 };
 for(const k in F)A[k]=v=>openF(k,v);

@@ -6,6 +6,7 @@ Dữ liệu chỉ lưu trên máy của người dùng (IndexedDB). Kho mã này
 
 - `store.js`: dữ liệu và cách tính tồn kho, công nợ
 - `brand.js`: logo
+- `theme.js`, đầu `style.css`: các bộ màu
 - `app.js`: các màn hình
 - `local.js`: lưu trên máy, xuất tệp
 - `install.js`: hướng dẫn cài, nhắc sao lưu
