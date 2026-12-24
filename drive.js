@@ -1,6 +1,6 @@
 // Sao lưu lên Google Drive của chính người dùng.
 // Mã kết nối (OAuth client ID) không phải mật khẩu, để công khai được. Để trống thì phần Drive ẩn đi.
-const DRIVE_ID='';
+const DRIVE_ID='934493995858-qflvvbn8sdsfdl2kcp0h6doam3378hgu.apps.googleusercontent.com';
 const Drive={
   token:null,until:0,msg:'',busy:false,back:null,
   scope:'https://www.googleapis.com/auth/drive.file',   // chỉ thấy tệp do ứng dụng này tạo
