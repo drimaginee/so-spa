@@ -77,7 +77,7 @@ const Drive={
   resume(){if(!this.back||!Store.ready)return;const b=this.back;this.back=null;ui.sheets=[];push({t:'set'});if(b.err)this.say(b.err);else this.run(b.act)},
   view(){
     if(!this.on||Store.demo)return'';const i=this.info,d=i?.last&&new Date(i.last);
-    return`<h3>Google Drive</h3><p><small>${i?.mail?`Đang dùng ${esc(i.mail)}. ${d?`Sao lưu gần nhất ${dl(ymd(d)).toLowerCase()} lúc ${hm(d)}.`:'Chưa sao lưu lần nào từ máy này.'}`:'Đăng nhập Google một lần để lưu sổ vào Drive của bạn. Mei Spa chỉ thấy tệp do chính ứng dụng tạo ra.'}</small></p>${this.msg?`<p class="dmsg" role="status">${esc(this.msg)}</p>`:''}<div class="btns">${btn('dup','','Sao lưu lên Drive','p')}${btn('dlist','','Khôi phục từ Drive')}${i?btn('doff','','Ngắt kết nối Google Drive','w'):''}</div>`;
+    return`<h3>Google Drive</h3><p><small>${i?.mail?`Đang dùng ${esc(i.mail)}. ${d?`Sao lưu gần nhất ${dl(ymd(d)).toLowerCase()} lúc ${hm(d)}.`:'Chưa sao lưu lần nào từ máy này.'}`:'Đăng nhập Google một lần để lưu sổ vào Drive của bạn. Mei Spa chỉ thấy tệp do chính ứng dụng tạo ra.'} <a class="lk" href="quyen-rieng-tu.html">Quyền riêng tư</a></small></p>${this.msg?`<p class="dmsg" role="status">${esc(this.msg)}</p>`:''}<div class="btns">${btn('dup','','Sao lưu lên Drive','p')}${btn('dlist','','Khôi phục từ Drive')}${i?btn('doff','','Ngắt kết nối Google Drive','w'):''}</div>`;
   }
 };
 Drive.catchReturn();
