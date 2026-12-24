@@ -7,7 +7,6 @@ const dm=s=>{const d=toD(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+(d.g
 const dl=s=>s===ymd()?'Hôm nay':s===addD(ymd(),-1)?'Hôm qua':s===addD(ymd(),1)?'Ngày mai':WL[toD(s).getDay()]+', '+dm(s);
 const I={cal:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',his:'<path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5M12 8v4.5l3 2"/>',cus:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-7 8-7s8 2 8 7"/>',box:'<path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"/>',owe:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/>',gear:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
-const LOTUS=`<svg viewBox="0 0 230 150" aria-hidden="true"><ellipse cx="115" cy="128" rx="104" ry="15" fill="#64123c" opacity=".14"/><g fill="#e58ba6"><path d="M115 125C55 128 18 100 8 66c40-4 84 16 107 59z"/><path d="M115 125c60 3 97-25 107-59-40-4-84 16-107 59z"/></g><g fill="#f0a5ba"><path d="M115 126C66 112 42 72 46 30c38 14 66 50 69 96z"/><path d="M115 126c49-14 73-54 69-96-38 14-66 50-69 96z"/></g><path d="M115 128C82 98 82 46 115 6c33 40 33 92 0 122z" fill="#f9cdd8"/><path d="M115 128C132 98 136 46 115 6c33 40 33 92 0 122z" fill="#f0a5ba" opacity=".6"/><path d="M115 128c-22-8-34-22-38-40 20 4 34 18 38 40zm0 0c22-8 34-22 38-40-20 4-34 18-38 40z" fill="#c9537c"/></svg>`;
 const TABS=[['lich','Lịch hẹn','cal','Đặt lịch'],['lich-su','Lịch sử','his','Tính tiền'],['khach','Khách','cus','Thêm khách'],['kho','Kho','box','Thêm sản phẩm'],['cong-no','Công nợ','owe','Ghi nợ']];
 const HOW=['Tiền mặt','Chuyển khoản'];
 let ui={tab:'lich',day:ymd(),mon:ymd().slice(0,7),hf:'all',cf:'all',pf:'all',df:'c',q:'',sheets:[]};
@@ -17,12 +16,12 @@ const cn=id=>S().customers[id]?.name||'Khách đã xoá',pn=id=>S().products[id]
 const debt=id=>C().bal.c[id]?.amt||0;
 const vals=k=>Object.values(S()[k]);
 const btn=(a,v,t,c='')=>`<button class="btn ${c}" data-a="${a}" data-v="${esc(v)}">${t}</button>`;
-const empty=(h,p,b)=>`<div class="empty">${LOTUS}<h2>${h}</h2><p>${p}</p>${b||''}</div>`;
+const empty=(h,p,b)=>`<div class="empty">${ART}<h2>${h}</h2><p>${p}</p>${b||''}</div>`;
 const what=v=>[...(v.lines||[]).map(l=>l.n),...(v.items||[]).map(i=>i.n+(i.q!==1?' × '+qty(i.q):''))].join(', ')||'Không ghi dịch vụ';
 const chips=(k,cur,a)=>`<div class="chips">${a.map(([v,t])=>`<button data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${v===cur}">${t}</button>`).join('')}</div>`;
 
 /* ---------- Các màn hình ---------- */
-const title=(t,x='')=>`<div class="top"><h1>${t}</h1>${x}</div>`;
+const title=(t,x='')=>`<div class="top"><div class="logo">${LOGO}</div>${x}</div><h1>${t}</h1>`;
 const gear=`<button class="ic" data-a="open" data-t="set" aria-label="Cài đặt, bảng giá và sao lưu">${ic('gear')}</button>`;
 const monBar=()=>`<div class="mv"><button class="ic" data-a="mon" data-v="-1" aria-label="Tháng trước">${ic('l')}</button><span>Tháng ${+ui.mon.slice(5)}/${ui.mon.slice(0,4)}</span><button class="ic" data-a="mon" data-v="1" aria-label="Tháng sau">${ic('r')}</button></div>`;
 const V={
@@ -241,7 +240,7 @@ const A={
   delc(v){const c=S().customers[v];if(debt(v)>0)return toast('Khách còn nợ, hãy thu nợ trước khi xoá');pop();write('customers',{[v]:{...c,off:true}},'Đã xoá khách '+c.name,{[v]:c})},
   delp(v){const p=S().products[v];pop();write('products',{[v]:{...p,off:true}},'Đã ẩn '+p.name,{[v]:p})},
   async copy(v){try{await navigator.clipboard.writeText(v);toast('Đã chép')}catch{toast('Máy không cho chép: '+v)}},
-  remind(v){const a=S().appts[v];A.copy(`Chào ${cn(a.cid)}, spa nhắc bạn lịch hẹn ${a.svc?a.svc+' ':''}lúc ${a.time} ${WL[toD(a.date).getDay()].toLowerCase()} ngày ${dm(a.date)}. Nếu cần đổi giờ bạn nhắn lại giúp spa nhé.`)},
+  remind(v){const a=S().appts[v];A.copy(`Chào ${cn(a.cid)}, Mei Spa nhắc bạn lịch hẹn ${a.svc?a.svc+' ':''}lúc ${a.time} ${WL[toD(a.date).getDay()].toLowerCase()} ngày ${dm(a.date)}. Nếu cần đổi giờ bạn nhắn lại giúp Mei Spa nhé.`)},
   fset(v,e){cur().f[e.dataset.k]=v;sheet(true)},
   pickC(v){const f=cur().f;f.cid=v;f.cname=cn(v);$('#f-cname').value=f.cname;live()},newC(){cur().f.isnew=true;live();$('#f-phone')?.focus()},
   pickSvc(v){const f=cur().f,s=S().services[v];Object.assign(f,{svc:s.name,price:s.price,dur:s.dur});sheet(true)},
@@ -249,8 +248,8 @@ const A={
   rm(v,e){cur().f[e.dataset.k].splice(+v,1);sheet(true)},
   all(){const f=cur().f;f.amt=C().bal[f.k][f.ref]?.amt||0;sheet(true)},
   demoOn(){Store.demo=demoData();ui.sheets=[];ui.day=ymd();sheet();Store.changed();scrollTo(0,0)},demoOff(){Store.demo=null;ui.sheets=[];sheet();Store.changed()},
-  backup(){save('spa-sao-luu-'+ymd()+'.json',JSON.stringify({app:'spa',v:1,at:ymd(),data:S()}))},
-  csv(){const q=x=>{x=String(x??'');if(/^[=+\-@\t]/.test(x)&&isNaN(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};save('spa-lich-su-'+ymd()+'.csv','\ufeff'+[['Ngày','Giờ','Khách','Nội dung','Tổng tiền','Đã trả','Ghi nợ','Hình thức','Ghi chú'],...vals('visits').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(v=>[v.date,v.time,cn(v.cid),what(v),v.total,v.paid,v.total-v.paid,v.how,v.note])].map(r=>r.map(q).join(',')).join('\r\n'))},
+  backup(){save('mei-spa-sao-luu-'+ymd()+'.json',JSON.stringify({app:'spa',v:1,at:ymd(),data:S()}))},
+  csv(){const q=x=>{x=String(x??'');if(/^[=+\-@\t]/.test(x)&&isNaN(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};save('mei-spa-lich-su-'+ymd()+'.csv','\ufeff'+[['Ngày','Giờ','Khách','Nội dung','Tổng tiền','Đã trả','Ghi nợ','Hình thức','Ghi chú'],...vals('visits').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(v=>[v.date,v.time,cn(v.cid),what(v),v.total,v.paid,v.total-v.paid,v.how,v.note])].map(r=>r.map(q).join(',')).join('\r\n'))},
   restore(){$('#restoref').click()}
 };
 for(const k in F)A[k]=v=>openF(k,v);
@@ -267,7 +266,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',async e=>{
   const i=e.target;if(i.id==='goday'&&i.value){const v=i.value;i.blur();return A.day(v)}
   if('additem'in i.dataset&&i.value){const p=S().products[i.value],f=cur().f,h=f.items.find(x=>x.pid===p.id);if(h)h.q=num(h.q)+1;else f.items.push({pid:p.id,n:p.name,q:1,p:p.price});return sheet(true)}
-  if(i.id==='restoref'&&i.files[0]){try{const j=JSON.parse(await i.files[0].text());need(j?.app==='spa'&&j.data,'x');let n=0;for(const k of KINDS){const r={};for(const[id,o]of Object.entries(j.data[k]||{}))if(ID.test(id)&&o&&typeof o==='object'&&!S()[k][id]){r[id]=o;n++}if(Object.keys(r).length)await Store.put(k,r)}toast(n?`Đã khôi phục ${n} mục còn thiếu`:'Không thiếu mục nào so với bản sao lưu')}catch(x){toast(x?.code?fail(x):'Tệp này không phải bản sao lưu của sổ spa.')}finally{i.value=''}}
+  if(i.id==='restoref'&&i.files[0]){try{const j=JSON.parse(await i.files[0].text());need(j?.app==='spa'&&j.data,'x');let n=0;for(const k of KINDS){const r={};for(const[id,o]of Object.entries(j.data[k]||{}))if(ID.test(id)&&o&&typeof o==='object'&&!S()[k][id]){r[id]=o;n++}if(Object.keys(r).length)await Store.put(k,r)}toast(n?`Đã khôi phục ${n} mục còn thiếu`:'Không thiếu mục nào so với bản sao lưu')}catch(x){toast(x?.code?fail(x):'Tệp này không phải bản sao lưu của Mei Spa.')}finally{i.value=''}}
 });
 document.addEventListener('submit',async e=>{
   e.preventDefault();if(saving)return;const s=cur(),ok=$('#ok'),err=$('#err');saving=true;ok.disabled=true;ok.textContent='Đang lưu…';err.textContent='';

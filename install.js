@@ -11,9 +11,9 @@
   const ios=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,android=/Android/.test(ua);
   if(!app&&(ios||android)){
     const e=document.createElement('div');e.id='inst';e.setAttribute('role','dialog');e.setAttribute('aria-label','Cài ứng dụng');
-    e.innerHTML=`<div>${LOTUS}<h1>Cài Sổ spa vào điện thoại</h1>${ios
-      ?'<ol><li>Mở trang này bằng <b>Safari</b>.</li><li>Bấm nút <b>Chia sẻ</b> (hình vuông có mũi tên đi lên).</li><li>Chọn <b>Thêm vào MH chính</b>, rồi bấm <b>Thêm</b>.</li><li>Từ nay mở bằng biểu tượng hoa sen trên màn hình chính.</li></ol><p class="owe">Hãy cài xong rồi mới nhập khách. Trên iPhone, dữ liệu nhập trong Safari không chuyển sang ứng dụng đã cài.</p>'
-      :'<ol><li>Mở trang này bằng <b>Chrome</b>.</li><li>Bấm nút bên dưới. Nếu không thấy nút, mở <b>trình đơn ba chấm</b> và chọn <b>Thêm vào màn hình chính</b>.</li><li>Từ nay mở bằng biểu tượng hoa sen trên màn hình chính.</li></ol>'}
+    e.innerHTML=`<div>${LOGO_BIG}<h1>Cài Mei Spa vào điện thoại</h1>${ios
+      ?'<ol><li>Mở trang này bằng <b>Safari</b>.</li><li>Bấm nút <b>Chia sẻ</b> (hình vuông có mũi tên đi lên).</li><li>Chọn <b>Thêm vào MH chính</b>, rồi bấm <b>Thêm</b>.</li><li>Từ nay mở bằng biểu tượng hoa mai trên màn hình chính.</li></ol><p class="owe">Hãy cài xong rồi mới nhập khách. Trên iPhone, dữ liệu nhập trong Safari không chuyển sang ứng dụng đã cài.</p>'
+      :'<ol><li>Mở trang này bằng <b>Chrome</b>.</li><li>Bấm nút bên dưới. Nếu không thấy nút, mở <b>trình đơn ba chấm</b> và chọn <b>Thêm vào màn hình chính</b>.</li><li>Từ nay mở bằng biểu tượng hoa mai trên màn hình chính.</li></ol>'}
       <button class="btn p w" id="doinst" hidden>Cài ngay</button><p><button class="btn w" id="try">Xem thử với dữ liệu mẫu</button></p>${android?'<p><button class="btn w" id="web">Dùng luôn trong trình duyệt</button></p>':''}</div>`;
     document.body.append(e);
     $('#try').onclick=()=>{e.remove();A.demoOn()};if(android)$('#web').onclick=()=>e.remove();
