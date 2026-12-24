@@ -117,9 +117,10 @@ const D={
     return[a,`<p>${dl(x.date)}</p>${kv(k==='pays'?[['Số tiền',vnd(x.amt)],...(x.type==='pay'?[['Hình thức',esc(x.how)]]:[])]:[['Số lượng',qty(x.qty)],...(x.type==='in'?[['Tiền hàng',vnd(x.total)],['Đã trả',vnd(x.paid)]]:[])])}<p>${esc(b)}</p><div class="btns">${btn('del',k+'|'+id,'Xoá phiếu này','w')}</div>`]},
   led({k,id}){const b=C().bal[k][id]?.amt||0,es=[...(C().led[k][id]||[])].reverse();
     return[k==='c'?cn(id):C().sup[id]||id,`${k==='c'?phone(S().customers[id]||{}):''}${kv([[b<0?'Trả dư':k==='c'?'Khách đang nợ':'Mình đang nợ',vnd(Math.abs(b)),b>0?'owe':'']])}<div class="btns">${b>0?btn('fPay',k+'|pay|'+id,k==='c'?'Thu nợ':'Trả nợ','p'):''}${btn('fPay',k+'|charge|'+id,'Ghi nợ thêm')}</div><h3>Diễn biến</h3>${es.map(e=>{const x=S()[e.kind][e.id];return`<button class="row" data-a="open" data-t="${e.kind==='visits'?'visit':'ev'}" data-k="${e.kind}" data-id="${esc(e.id)}"><span class="m"><b>${dl(e.date)}</b><small>${esc(evText(e.kind,x)[1])}${e.kind==='moves'?', '+esc(pn(x.pid)):''}</small></span><span class="r ${e.amt>0?'owe':''}">${e.amt>0?'+':''}${vnd(e.amt)}</span></button>`}).join('')}`]},
+  dfiles({files}){return['Khôi phục từ Drive',`<p><small>Chọn một bản. Ứng dụng chỉ thêm những mục máy này đang thiếu, không ghi đè. Mục bạn đã xoá sau ngày sao lưu có thể hiện lại.</small></p>${files.map(f=>{const d=new Date(f.createdTime),p=f.appProperties||{};return`<button class="row" data-a="dget" data-v="${esc(f.id)}"><span class="m"><b>${dl(ymd(d))}, ${hm(d)}</b><small>${esc(p.khach||0)} khách, ${esc(p.phieu||0)} phiếu tính tiền</small></span><span class="r lk">Khôi phục</span></button>`}).join('')}`]},
   set(){const sv=vals('services').sort((a,b)=>a.name.localeCompare(b.name,'vi'));
     return['Cài đặt',`<h3 id="clt" style="margin-top:6px">Màu giao diện</h3><div class="sw" role="group" aria-labelledby="clt">${Object.entries(COLORS).map(([k,c])=>`<button data-a="color" data-v="${k}" aria-pressed="${k===document.documentElement.dataset.c}"><i style="--a:${c[1]};--b:${c[2]}"></i>${c[0]}</button>`).join('')}</div><h3>Bảng giá dịch vụ</h3>${sv.map(s=>`<button class="row" data-a="fSvc" data-v="${esc(s.id)}"><span class="m"><b>${esc(s.name)}</b><small>${s.dur||60} phút</small></span><span class="r">${vnd(s.price)}</span></button>`).join('')||'<p><small>Dịch vụ bạn gõ khi đặt lịch hoặc tính tiền sẽ tự lưu vào đây.</small></p>'}<p style="margin-top:12px">${btn('fSvc','','Thêm dịch vụ','w')}</p>
-    <h3>Sao lưu</h3><p><small>${window.OFFLINE?'Dữ liệu chỉ nằm trên máy này. Hãy tải bản sao lưu mỗi tuần và cất vào Drive hoặc iCloud, để mất máy vẫn còn sổ.':'Dữ liệu được lưu theo tài khoản Claude của bạn, mở trên máy nào cũng thấy. Nên tải một bản sao lưu mỗi tháng.'}</small></p><div class="btns">${btn('backup','','Tải bản sao lưu')}${btn('csv','','Tải lịch sử cho Excel')}${btn('restore','','Khôi phục từ bản sao lưu','w')}</div><input type="file" id="restoref" accept=".json,application/json" hidden>
+    ${Drive.view()}<h3>Sao lưu bằng tệp</h3><p><small>${window.OFFLINE?'Dữ liệu chỉ nằm trên máy này. Hãy sao lưu mỗi tuần, để mất máy vẫn còn sổ.':'Dữ liệu được lưu theo tài khoản Claude của bạn, mở trên máy nào cũng thấy. Nên tải một bản sao lưu mỗi tháng.'}</small></p><div class="btns">${btn('backup','','Tải bản sao lưu')}${btn('csv','','Tải lịch sử cho Excel')}${btn('restore','','Khôi phục từ bản sao lưu','w')}</div><input type="file" id="restoref" accept=".json,application/json" hidden>
     ${Store.demo?'':`<h3>Dùng thử</h3>${btn('demoOn','','Xem với dữ liệu mẫu','w')}`}`]}
 };
 const phone=c=>c.phone?`<p><a class="lk" href="tel:${esc(String(c.phone).replace(/[^\d+]/g,''))}">${esc(c.phone)}</a> <button class="lk" data-a="copy" data-v="${esc(c.phone)}">Chép số</button></p>`:'';
@@ -256,12 +257,24 @@ const A={
   rm(v,e){cur().f[e.dataset.k].splice(+v,1);sheet(true)},
   all(){const f=cur().f;f.amt=C().bal[f.k][f.ref]?.amt||0;sheet(true)},
   demoOn(){Store.demo=demoData();ui.sheets=[];ui.day=ymd();sheet();Store.changed();scrollTo(0,0)},demoOff(){Store.demo=null;ui.sheets=[];sheet();Store.changed()},
-  backup(){save('mei-spa-sao-luu-'+ymd()+'.json',JSON.stringify({app:'spa',v:1,at:ymd(),data:S()}))},
-  csv(){const q=x=>{x=String(x??'');if(/^[=+\-@\t]/.test(x)&&isNaN(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};save('mei-spa-lich-su-'+ymd()+'.csv','\ufeff'+[['Ngày','Giờ','Mã khách','Khách','Mã sản phẩm','Nội dung','Tổng tiền','Đã trả','Ghi nợ','Hình thức','Ghi chú'],...vals('visits').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(v=>[v.date,v.time,code('customers',v.cid),cn(v.cid),(v.items||[]).map(i=>code('products',i.pid)).join(' '),what(v),v.total,v.paid,v.total-v.paid,v.how,v.note])].map(r=>r.map(q).join(',')).join('\r\n'))},
+  backup(){if(noDemo())save('mei-spa-sao-luu-'+ymd()+'.json',backupText())},
+  bk(){if(Drive.on&&Drive.info){if(cur()?.t!=='set')push({t:'set'});Drive.run('up')}else A.backup()},
+  dup(){Drive.run('up')},dlist(){Drive.run('list')},doff(){Drive.off()},dget(v){Drive.restore(v)},
+  csv(){if(!noDemo())return;const q=x=>{x=String(x??'');if(/^[=+\-@\t]/.test(x)&&isNaN(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};save('mei-spa-lich-su-'+ymd()+'.csv','\ufeff'+[['Ngày','Giờ','Mã khách','Khách','Mã sản phẩm','Nội dung','Tổng tiền','Đã trả','Ghi nợ','Hình thức','Ghi chú'],...vals('visits').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(v=>[v.date,v.time,code('customers',v.cid),cn(v.cid),(v.items||[]).map(i=>code('products',i.pid)).join(' '),what(v),v.total,v.paid,v.total-v.paid,v.how,v.note])].map(r=>r.map(q).join(',')).join('\r\n'))},
   color(v){setColor(v);try{localStorage.spaColor=v}catch{toast('Máy không cho lưu lựa chọn màu')}sheet(true);$(`.sw [data-v=${v}]`).focus({preventScroll:true})},
-  restore(){$('#restoref').click()}
+  restore(){if(noDemo())$('#restoref').click()}
 };
 for(const k in F)A[k]=v=>openF(k,v);
+const noDemo=()=>{if(Store.demo)toast('Hãy thoát dữ liệu mẫu trước');return !Store.demo};
+const backupText=()=>JSON.stringify({app:'spa',v:1,at:ymd(),data:Store.real});
+// Chỉ thêm mục còn thiếu, không ghi đè mục đang có trên máy
+async function importBackup(text){
+  let j;try{j=JSON.parse(text)}catch{}
+  if(j?.app!=='spa'||!j.data)throw 'Tệp này không phải bản sao lưu của Mei Spa.';
+  let n=0;
+  try{for(const k of KINDS){const r={};for(const[id,o]of Object.entries(j.data[k]||{}))if(ID.test(id)&&o&&typeof o==='object'&&!Store.real[k][id]){r[id]=o;n++}if(Object.keys(r).length)await Store.put(k,r)}}catch(e){throw fail(e)}
+  return n?`Đã khôi phục ${n} mục còn thiếu`:'Không thiếu mục nào so với bản sao lưu';
+}
 async function save(filename,data){const d=await window.claude?.use?.('downloads');if(!d)return toast('Máy này không tải được tệp. Hãy mở trang bằng trình duyệt.');try{await d.save({filename,data});toast(window.OFFLINE?'Đã xuất tệp, nhớ cất ở nơi an toàn':'Đã tải '+filename)}catch(e){if(e?.code!=='declined')toast('Chưa tải được tệp, hãy thử lại.')}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(saving&&$('#dlg').contains(b))return;if(b.form)e.preventDefault();A[b.dataset.a](b.dataset.v||'',b)});
 document.addEventListener('input',e=>{
@@ -275,7 +288,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',async e=>{
   const i=e.target;if(i.id==='goday'&&i.value){const v=i.value;i.blur();return A.day(v)}
   if('additem'in i.dataset&&i.value){const p=S().products[i.value],f=cur().f,h=f.items.find(x=>x.pid===p.id);if(h)h.q=num(h.q)+1;else f.items.push({pid:p.id,n:p.name,q:1,p:p.price});return sheet(true)}
-  if(i.id==='restoref'&&i.files[0]){try{const j=JSON.parse(await i.files[0].text());need(j?.app==='spa'&&j.data,'x');let n=0;for(const k of KINDS){const r={};for(const[id,o]of Object.entries(j.data[k]||{}))if(ID.test(id)&&o&&typeof o==='object'&&!S()[k][id]){r[id]=o;n++}if(Object.keys(r).length)await Store.put(k,r)}toast(n?`Đã khôi phục ${n} mục còn thiếu`:'Không thiếu mục nào so với bản sao lưu')}catch(x){toast(x?.code?fail(x):'Tệp này không phải bản sao lưu của Mei Spa.')}finally{i.value=''}}
+  if(i.id==='restoref'&&i.files[0]){try{toast(await importBackup(await i.files[0].text()))}catch(x){toast(typeof x==='string'?x:'Chưa đọc được tệp này.')}finally{i.value=''}}
 });
 document.addEventListener('submit',async e=>{
   e.preventDefault();if(saving)return;const s=cur(),ok=$('#ok'),err=$('#err');saving=true;ok.disabled=true;ok.textContent='Đang lưu…';err.textContent='';
@@ -297,7 +310,7 @@ function start(d){
   // Tờ đang mở chỉ dựng lại khi dữ liệu đã về, vì nó cần tên khách, sản phẩm
   const wait=ui.sheets;if(!Store.demo)ui.sheets=[];else sheet();
   let back=!Store.demo&&wait.length;
-  Store.onchange=()=>{if(back&&Store.ready){back=false;ui.sheets=wait;sheet()}if(Store.ready)late=false;refresh();fillCodes()};
+  Store.onchange=()=>{if(back&&Store.ready){back=false;ui.sheets=wait;sheet()}if(Store.ready)late=false;refresh();fillCodes();Drive.resume()};
   draw();setTimeout(()=>{if(!Store.ready){late=true;draw()}},10000);Store.start();
 }
 window.claude?.hot?.snapshot?.(()=>({ui,demo:Store.demo}));

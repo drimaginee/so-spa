@@ -9,6 +9,7 @@ Dữ liệu chỉ lưu trên máy của người dùng (IndexedDB). Kho mã này
 - `theme.js`, đầu `style.css`: các bộ màu
 - `app.js`: các màn hình
 - `local.js`: lưu trên máy, xuất tệp
+- `drive.js`: sao lưu lên Google Drive (mã kết nối ở đầu tệp)
 - `install.js`: hướng dẫn cài, nhắc sao lưu
 - Sau khi sửa, chạy `node build.mjs` để điện thoại nhận bản mới.
 
