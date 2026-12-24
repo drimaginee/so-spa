@@ -81,3 +81,4 @@ dialog{max-height:calc(96% - env(safe-area-inset-top,0px))}
 #inst>div{max-width:420px;margin:auto}#inst svg{display:block;width:190px;margin:0 auto 14px}#inst h1{font-size:30px;text-align:center;text-wrap:balance}#inst p{margin:12px 0}#inst ol{padding-left:24px;margin:16px 0}#inst li{margin:10px 0;padding-left:4px}
 .sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.sw button{display:flex;align-items:center;gap:10px;padding:9px 12px;min-height:56px;border-radius:14px;border:2px solid var(--line);font-size:15px;text-align:start;line-height:1.25}.sw [aria-pressed=true]{border-color:var(--act);font-weight:600;background:var(--soft)}
 .sw i{width:32px;height:32px;border-radius:50%;flex:none;border:1px solid #0002;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
+body>#toast{bottom:calc(146px + env(safe-area-inset-bottom,0px))}

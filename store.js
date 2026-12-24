@@ -13,6 +13,20 @@ const norm=s=>String(s||'').trim().toLowerCase().replace(/đ/g,'d').normalize('N
 const key=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
 const num=x=>Number.isFinite(+x)?+x:0;
 
+// Mã khách (KH001) và mã sản phẩm (SP001): tự cấp số kế tiếp, người dùng sửa được.
+const PRE={customers:'KH',products:'SP'};
+const cleanCode=s=>String(s||'').replace(/\s+/g,'').toUpperCase();
+const nextCode=(kind,recs)=>{const re=new RegExp('^'+PRE[kind]+'(\\d{1,9})$');let m=0;for(const r of Object.values(recs)){const x=re.exec(r.code||'');if(x)m=Math.max(m,+x[1])}return PRE[kind]+String(m+1).padStart(3,'0')};
+// Bản ghi chưa có mã, hoặc trùng mã sau khi khôi phục, được cấp mã mới theo thứ tự tạo
+function missingCodes(kind,recs){
+  const used=new Set,all={...recs},out={};
+  for(const r of Object.values(recs).sort((a,b)=>num(a.at)-num(b.at)||a.id.localeCompare(b.id))){
+    if(r.code&&!used.has(r.code)){used.add(r.code);continue}
+    const n={...r,code:nextCode(kind,all)};used.add(n.code);all[r.id]=out[r.id]=n;
+  }
+  return out;
+}
+
 const Store={
   db:null,demo:null,real:Object.fromEntries(KINDS.map(k=>[k,{}])),buckets:{},synced:new Set,dead:null,onchange(){},_c:null,
   get S(){return this.demo||this.real},
@@ -83,6 +97,7 @@ function demoData(){
   vis(3,0,'08:30',2);
   const ap=(ci,d,time,si,st='booked')=>mk('appts',{cid:c[ci],date:addD(T,d),time,dur:sv[si][2],svc:sv[si][0],price:sv[si][1],note:'',st});
   ap(0,0,'09:30',0);ap(1,0,'11:00',2);ap(2,0,'14:00',1);ap(5,0,'16:30',3,'cancel');ap(4,1,'10:00',1);ap(3,2,'15:00',0);
+  for(const k in PRE)Object.assign(S[k],missingCodes(k,S[k]));
   return S;
 }
 if(typeof module!=='undefined')module.exports={Store,demoData,KINDS,ID,newId,norm,ymd,addD};
